@@ -12,3 +12,7 @@ htmlcov/
 dist/
 build/
 *.egg-info/
+
+# Game save files (created at runtime)
+player_save.json
+world_save.json
