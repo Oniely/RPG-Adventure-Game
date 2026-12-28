@@ -15,12 +15,12 @@ from utils.game_logic import check_victory_condition, make_item
 from utils.world import update_world_state
 
 
-def roll_dice(rng=random):
-    return rng.randint(1, 6)
+def roll_dice(rng=None):
+    return (rng or random).randint(1, 6)
 
 
 # Diminishing returns: each point of DEF matters less, and damage never collapses to a flat 1.
-def calculate_damage(attacker, defender, weapon_bonus=0, rng=random, multiplier=1):
+def calculate_damage(attacker, defender, weapon_bonus=0, rng=None, multiplier=1):
     base = attacker["ATK"] + weapon_bonus
     raw = base * (1 + roll_dice(rng) * 0.1) * multiplier
     final = max(1, round(raw * 10 / (10 + defender["DEF"])))
@@ -37,7 +37,7 @@ def find_enemy(area, name):
     return None
 
 
-def encounter_enemies(area, world_state, rng=random):
+def encounter_enemies(area, world_state, rng=None):
     """Pick an enemy for the area, or None when the area is cleared."""
     if area not in AREAS:
         return None
@@ -51,11 +51,11 @@ def encounter_enemies(area, world_state, rng=random):
     available = [e for e in ENEMIES[area] if e["name"] not in defeated]
     if not available:
         return None
-    return copy.deepcopy(rng.choice(available))
+    return copy.deepcopy((rng or random).choice(available))
 
 
-def add_drops(player, enemy, rng=random):
-    drop = rng.choice(enemy["DROPS"])
+def add_drops(player, enemy, rng=None):
+    drop = (rng or random).choice(enemy["DROPS"])
     if drop["type"] == "weapon":
         player["inventory"]["weapons"].append({"name": drop["name"], "ATK": drop["ATK"]})
     else:
@@ -83,7 +83,7 @@ def add_experience(player, amount):
     return levels
 
 
-def start_battle(world, area, rng=random):
+def start_battle(world, area, rng=None):
     """Resume the saved battle for this area or start a new one. Returns the enemy or None."""
     current = current_enemy(world)
     if current and world["current_battle"].get("area") == area:
@@ -135,7 +135,7 @@ def _result(player, world, enemy, message):
     }
 
 
-def attack(player, world, rng=random):
+def attack(player, world, rng=None):
     enemy = current_enemy(world)
     if not (player and enemy):
         return {"error": "Battle state not found"}
@@ -175,7 +175,7 @@ def attack(player, world, rng=random):
     return _result(player, world, enemy, f"{message} {enemy['name']} counterattacked for {hit} damage!")
 
 
-def defend(player, world, rng=random):
+def defend(player, world, rng=None):
     enemy = current_enemy(world)
     if not (player and enemy):
         return {"error": "Battle state not found"}
@@ -191,11 +191,11 @@ def defend(player, world, rng=random):
     return _result(player, world, enemy, message)
 
 
-def run(player, world, rng=random):
+def run(player, world, rng=None):
     enemy = current_enemy(world)
     if not (player and enemy):
         return {"error": "Battle state not found"}
-    if rng.random() > RUN_CHANCE:
+    if (rng or random).random() > RUN_CHANCE:
         _end_battle(world)
         return {
             "message": "You successfully escaped the battle!",
