@@ -1,22 +1,14 @@
-<!-- templates/home.html -->
-{% extends "base.html" %} {% block title %}Home{% endblock %} {% block content
-%}
-<div
-	class="start_bg flex flex-col items-center justify-center fadeIn pixel_font"
-	id="startMenu"
->
-	<div class="text-center space-y-1">
-		<h1 class="text-6xl font-bold">Adventure Game</h1>
-		<h2 class="text-4xl font-medium text-neutral-200">
-			Welcome Adventurer!
-		</h2>
+{% extends "base.html" %} {% block title %}Adventure Game{% endblock %} {% block content %}
+<div class="start_bg flex flex-col items-center justify-center fadeIn pixel_font" id="startMenu">
+	<div class="text-center space-y-1 px-4">
+		<h1 class="text-4xl sm:text-6xl font-bold">Adventure Game</h1>
+		<h2 class="text-2xl sm:text-4xl font-medium text-neutral-200">Welcome Adventurer!</h2>
 	</div>
 
 	<button
-		onclick="startGame()"
 		id="startButton"
 		data-player-exists="{{ 'true' if player else 'false' }}"
-		class="text-2xl bg-amber-500 hover:bg-amber-700 text-white font-bold py-4 px-4 rounded mt-5 w-[400px]"
+		class="text-2xl bg-amber-500 hover:bg-amber-700 text-white font-bold py-4 px-4 rounded mt-5 w-[85vw] max-w-[400px]"
 	>
 		Start Game
 	</button>
@@ -28,98 +20,81 @@
 		id="videoElement"
 		class="mx-auto h-screen"
 		style="filter: hue-rotate(180deg)"
-		autoplay
+		muted
+		playsinline
+		preload="auto"
 	>
-		<source
-			src="{{ url_for('static', filename='images/transition.mp4') }}"
-			type="video/mp4"
-		/>
+		<source src="{{ url_for('static', filename='images/transition.mp4') }}" type="video/mp4" />
 		Your browser does not support the video tag.
 	</video>
 </div>
 
 <div
-	class="relative hidden fadeIn min-h-screen bg-neutral-900 flex flex-col items-center justify-center p-8"
+	class="relative hidden fadeIn min-h-screen bg-neutral-900 flex flex-col items-center justify-center p-6 sm:p-8"
 	id="storyScene"
 >
 	<div class="max-w-2xl text-center">
-		<h1 class="text-5xl pixel_font text-amber-500 mb-8">
-			The Legend Begins...
-		</h1>
+		<h1 class="text-4xl sm:text-5xl pixel_font text-amber-500 mb-8">The Legend Begins...</h1>
 
-		<div class="story-text space-y-6 text-lg text-gray-300">
+		<div class="story-text space-y-6 text-base sm:text-lg text-gray-300">
 			<p class="animate-fade-in delay-1200">
-				In the mystical archipelago of the ancient Spring Village,
-				darkness has begun to spread across the land. The once-peaceful
-				realms of the Forest, Mountains, Cave, and Swamp have fallen
-				into chaos.
+				In the mystical archipelago of the ancient Spring Village, darkness has begun to spread across
+				the land. The once-peaceful realms of the Forest, Mountains, Cave, and Swamp have fallen into
+				chaos.
 			</p>
-
 			<p class="animate-fade-in delay-3000">
-				The Diwatas, ancient guardian spirits of the forest, have grown
-				hostile. Tikbalangs roam the wilderness unchecked, while Kapres
-				terrorize travelers from their mighty trees.
+				The Diwatas, ancient guardian spirits of the forest, have grown hostile. Tikbalangs roam the
+				wilderness unchecked, while Kapres terrorize travelers from their mighty trees.
 			</p>
-
 			<p class="animate-fade-in delay-5000">
-				As ancient prophecies foretold, a hero must rise - one who can
-				restore balance to these troubled lands and bring peace to both
-				the mortal and spirit worlds.
+				As ancient prophecies foretold, a hero must rise - one who can restore balance to these troubled
+				lands and bring peace to both the mortal and spirit worlds.
 			</p>
-
 			<p class="animate-fade-in delay-6000">
-				You have been chosen. The path ahead is treacherous, but destiny
-				awaits...
+				You have been chosen. The path ahead is treacherous, but destiny awaits...
 			</p>
 		</div>
 		<div class="animate-fade-in delay-6000">
-			<button
-				onclick="window.location.href='start'"
-				class="mt-8 bg-amber-500 hover:bg-amber-600 text-white font-bold py-4 px-8 rounded-lg transition duration-300 ease-in-out animate-bounce"
+			<a
+				href="{{ url_for('start') }}"
+				class="inline-block mt-8 bg-amber-500 hover:bg-amber-600 text-white font-bold py-4 px-8 rounded-lg transition duration-300 ease-in-out animate-bounce"
 			>
 				Begin Your Journey
-			</button>
+			</a>
 		</div>
 	</div>
 </div>
 
 <script>
-	function startGame() {
-		const transitionVideo = document.getElementById("transitionVideo");
-		const videoElement = document.getElementById("videoElement");
+	const startMenu = document.getElementById("startMenu");
+	const transition = document.getElementById("transitionVideo");
+	const video = document.getElementById("videoElement");
+	const story = document.getElementById("storyScene");
+	const startButton = document.getElementById("startButton");
 
-		transitionVideo.classList.remove("hidden");
-		transitionVideo.classList.add("fadeIn");
+	function finishTransition() {
+		if (startButton.dataset.playerExists === "true") {
+			transition.classList.add("fadeOut");
+			window.location.href = "{{ url_for('game') }}";
+			return;
+		}
+		transition.classList.add("hidden");
+		story.classList.remove("hidden");
+		story.classList.add("fadeIn");
+	}
 
-		videoElement.play();
-		setTimeout(() => {
-			videoElement.pause();
-			videoElement.currentTime = 0;
-			videoElement.onended();
-		}, 2500);
-
-		const startButton = document.getElementById("startButton");
-		const playerExists = startButton.dataset.playerExists === "true";
-
-		const startMenu = document.getElementById("startMenu");
-		const storyScene = document.getElementById("storyScene");
+	startButton.addEventListener("click", () => {
+		transition.classList.remove("hidden");
+		transition.classList.add("fadeIn");
 		startMenu.classList.remove("flex");
-
 		startMenu.classList.add("hidden");
 
-		videoElement.onended = function () {
-			if (playerExists) {
-				transitionVideo.classList.add("fadeOut");
-				window.location.href = "/game";
-				return;
-			}
-
-			transitionVideo.classList.add("hidden");
-			storyScene.classList.remove("hidden");
-			storyScene.classList.remove("block");
-			storyScene.classList.add("fadeIn");
-		};
-	}
+		video.play().catch(() => {});
+		setTimeout(() => {
+			video.pause();
+			video.currentTime = 0;
+			finishTransition();
+		}, 2500);
+	});
 </script>
-
 {% endblock %}

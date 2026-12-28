@@ -1,157 +1,104 @@
-<!-- Inventory Modal (shared snippet) -->
-<div
-	id="inventoryModal"
-	class="fixed inset-0 hidden bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full"
->
+<div id="inventoryModal" class="fixed inset-0 hidden bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
 	<div
-		class="relative top-20 mx-auto p-5 border w-11/12 md:w-1/2 shadow-lg rounded-md bg-white text-neutral-900"
+		class="relative my-4 lg:my-0 lg:top-20 mx-auto p-4 sm:p-5 border w-11/12 md:w-1/2 shadow-lg rounded-md bg-white text-neutral-900"
 	>
-		<!-- Modal Header -->
 		<div class="flex justify-between items-center pb-3">
 			<h2 class="text-xl font-bold">Inventory</h2>
-			<div id="closeModal" class="cursor-pointer">
-				<svg
-					class="fill-current text-black"
-					xmlns="http://www.w3.org/2000/svg"
-					width="18"
-					height="18"
-					viewBox="0 0 18 18"
-				>
+			<button id="closeModal" type="button" aria-label="Close" class="cursor-pointer p-1">
+				<svg class="fill-current text-black" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
 					<path
 						d="M14.53 3.47a.75.75 0 0 0-1.06 0L9 7.94 4.53 3.47a.75.75 0 1 0-1.06 1.06L7.94 9l-4.47 4.47a.75.75 0 0 0 1.06 1.06L9 10.06l4.47 4.47a.75.75 0 0 0 1.06-1.06L10.06 9l4.47-4.47a.75.75 0 0 0 0-1.06z"
 					/>
 				</svg>
-			</div>
-		</div>
-		<!-- Modal Content -->
-		<div id="inventoryContent" class="my-5">
-			<!-- Inventory details will be loaded here -->
-			Loading inventory...
-		</div>
-		<!-- Modal Footer -->
-		<div class="flex justify-end pt-2">
-			<button
-				id="closeBtn"
-				class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
-			>
-				Close
 			</button>
+		</div>
+		<div id="inventoryContent" class="my-5">Loading inventory...</div>
+		<div class="flex justify-end pt-2">
+			<button id="closeBtn" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">Close</button>
 		</div>
 	</div>
 </div>
 
 <script>
-	// Function to load inventory data from the server and populate the modal.
-	function loadInventory() {
-		fetch('{{ url_for("inventory") }}')
-			.then((response) => response.json())
-			.then((data) => {
-				let content = `<p>Gold: ${data.gold}</p>`;
-				content += `<p>HP: ${data.HP} / ${data.MAX_HP}</p>`;
-				content += `<p>Equipped Weapon: ${
-					data.equipped_weapon
-						? data.equipped_weapon.name +
-						  " (ATK bonus: " +
-						  data.equipped_weapon.ATK +
-						  ")"
-						: "None"
-				}</p>`;
-				content += `<h3 class="mt-4 font-semibold">Weapons:</h3><ul>`;
-				data.weapons.forEach((weapon, index) => {
-					content += `<li>${index + 1}. ${weapon.name} (ATK bonus: ${
-						weapon.ATK
-					}) 
-                            <button class="text-sm text-blue-500 ml-2" onclick="equipWeapon(${
-								index + 1
-							})">Equip</button></li>`;
-				});
-				content += `</ul>`;
-				content += `<h3 class="mt-4 font-semibold">Items:</h3><ul>`;
-				data.items.forEach((item, index) => {
-					// Only show Use button for healing items
-					const isUsable = ["Small Potion", "Health Potion"].includes(
-						item.name
-					);
-					content += `<li>${index + 1}. ${item.name} 
-								${
-									isUsable
-										? `<button class="text-sm text-blue-500 ml-2" onclick="useItem(${
-												index + 1
-										  })">Use</button>`
-										: ""
-								}
-								</li>`;
-				});
-				content += `</ul>`;
-				document.getElementById("inventoryContent").innerHTML = content;
-			})
-			.catch((err) => {
-				document.getElementById("inventoryContent").innerHTML =
-					"<p>Error loading inventory.</p>";
-				console.error(err);
-			});
+	function escapeHtml(value) {
+		return String(value ?? "").replace(
+			/[&<>"']/g,
+			(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+		);
 	}
 
-	// Event listeners for opening and closing the modal
-	function setupInventoryModal() {
-		const bagButtons = document.querySelectorAll(".bagButton");
-		bagButtons.forEach((btn) => {
-			btn.addEventListener("click", function () {
-				document
-					.getElementById("inventoryModal")
-					.classList.remove("hidden");
-				loadInventory();
-			});
+	// Updates every [data-stat] element on the page, then lets the page react.
+	function renderStats(stats) {
+		for (const [key, value] of Object.entries(stats)) {
+			document.querySelectorAll(`[data-stat="${key}"]`).forEach((el) => (el.textContent = value));
+		}
+		window.onStatsChange?.(stats);
+	}
+
+	async function postForm(url, fields) {
+		const body = new FormData();
+		for (const [key, value] of Object.entries(fields)) body.append(key, value);
+		try {
+			const response = await fetch(url, { method: "POST", body });
+			return await response.json();
+		} catch {
+			return { error: "Connection problem, try again." };
+		}
+	}
+
+	async function loadInventory() {
+		const content = document.getElementById("inventoryContent");
+		let data;
+		try {
+			const response = await fetch("{{ url_for('inventory') }}");
+			data = await response.json();
+		} catch {
+			data = { error: true };
+		}
+		if (data.error) {
+			content.innerHTML = "<p>Error loading inventory.</p>";
+			return null;
+		}
+		const weapon = data.equipped_weapon;
+		const equipped = weapon ? `${escapeHtml(weapon.name)} (ATK bonus: ${weapon.ATK})` : "None";
+		let html = `<p>Gold: ${data.gold}</p><p>HP: ${data.HP} / ${data.MAX_HP}</p><p>Equipped Weapon: ${equipped}</p>`;
+		html += `<h3 class="mt-4 font-semibold">Weapons:</h3><ul>`;
+		data.weapons.forEach((w, i) => {
+			html += `<li>${i + 1}. ${escapeHtml(w.name)} (ATK bonus: ${w.ATK})
+				<span class="text-xs text-neutral-500">sells for ${w.sell_value} gold</span>
+				<button class="text-sm text-blue-500 ml-2 py-1 px-2" data-equip="${i + 1}">Equip</button></li>`;
 		});
-
-		document
-			.getElementById("closeModal")
-			.addEventListener("click", function () {
-				document
-					.getElementById("inventoryModal")
-					.classList.add("hidden");
-			});
-		document
-			.getElementById("closeBtn")
-			.addEventListener("click", function () {
-				document
-					.getElementById("inventoryModal")
-					.classList.add("hidden");
-			});
+		html += `</ul><h3 class="mt-4 font-semibold">Items:</h3><ul>`;
+		data.items.forEach((item, i) => {
+			const use = item.usable
+				? `<button class="text-sm text-blue-500 ml-2 py-1 px-2" data-use="${i + 1}">Use</button>`
+				: "";
+			html += `<li>${i + 1}. ${escapeHtml(item.name)}
+				<span class="text-xs text-neutral-500">${escapeHtml(item.description)}</span> ${use}</li>`;
+		});
+		content.innerHTML = html + `</ul>`;
+		renderStats({ HP: data.HP, MAX_HP: data.MAX_HP, gold: data.gold, weapon: weapon ? weapon.name : "None" });
+		return data;
 	}
 
-	// AJAX call to equip a weapon.
-	function equipWeapon(index) {
-		let formData = new FormData();
-		formData.append("weapon_index", index);
-		fetch('{{ url_for("equip_weapon") }}', {
-			method: "POST",
-			body: formData,
+	document.getElementById("inventoryContent").addEventListener("click", async (e) => {
+		const button = e.target.closest("button");
+		if (!button) return;
+		let result;
+		if (button.dataset.equip) result = await postForm("{{ url_for('equip_weapon') }}", { weapon_index: button.dataset.equip });
+		else if (button.dataset.use) result = await postForm("{{ url_for('use_item') }}", { item_index: button.dataset.use });
+		else return;
+		alert(result.message || result.error);
+		loadInventory();
+	});
+
+	document.querySelectorAll(".bagButton").forEach((btn) =>
+		btn.addEventListener("click", () => {
+			document.getElementById("inventoryModal").classList.remove("hidden");
+			loadInventory();
 		})
-			.then((response) => response.json())
-			.then((data) => {
-				alert(data.message || data.error);
-				loadInventory();
-			})
-			.catch((err) => console.error(err));
+	);
+	for (const id of ["closeModal", "closeBtn"]) {
+		document.getElementById(id).addEventListener("click", () => document.getElementById("inventoryModal").classList.add("hidden"));
 	}
-
-	// AJAX call to use an item.
-	function useItem(index) {
-		let formData = new FormData();
-		formData.append("item_index", index);
-		fetch('{{ url_for("use_item") }}', {
-			method: "POST",
-			body: formData,
-		})
-			.then((response) => response.json())
-			.then((data) => {
-				alert(data.message || data.error);
-				loadInventory();
-			})
-			.catch((err) => console.error(err));
-	}
-
-	// Initialize modal when the page loads.
-	document.addEventListener("DOMContentLoaded", setupInventoryModal);
 </script>

@@ -1,0 +1,11 @@
+<script>
+	document.getElementById("resetButton").addEventListener("click", () => {
+		fetch("{{ url_for('reset_game') }}", { method: "POST" })
+			.then((response) => response.json())
+			.then((data) => {
+				if (data.success) window.location.href = "{{ url_for('home') }}";
+				else alert("Error resetting game: " + data.error);
+			})
+			.catch(() => alert("An error occurred while resetting the game."));
+	});
+</script>
