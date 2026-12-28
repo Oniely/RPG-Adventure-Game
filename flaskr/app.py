@@ -74,6 +74,11 @@ def page_context(player):
     return {"player": player, "exp_needed": exp_to_next_level(player)}
 
 
+@app.route("/healthz")
+def healthz():
+    return "ok", 200
+
+
 @app.route("/")
 def home():
     player, _ = load_game()
