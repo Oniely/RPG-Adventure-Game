@@ -1,0 +1,22 @@
+<div class="w-full lg:h-[calc(50%-20px)] bg-neutral-500/20 p-4 sm:p-5 rounded-2xl">
+	<h1 class="pixel_font text-2xl sm:text-3xl lg:text-4xl font-medium text-white">
+		Class Stats - <span class="text-amber-400">{{ player['class'] }}</span>
+	</h1>
+	<div class="grid grid-cols-2 gap-3 mt-4">
+		{% for label, stat, value in [
+			("HP", "HP", player['HP']),
+			("MAX HP", "MAX_HP", player['MAX_HP']),
+			("ATK", "ATK", player['ATK']),
+			("DEF", "DEF", player['DEF']),
+			("LVL", "LVL", player['LVL']),
+			("EXP", "EXP", player['EXP']),
+			("GOLD", "gold", player['gold']),
+			("WEAPON", "weapon", (player['equipped_weapon'] or {}).get('name', 'None')),
+			("USERNAME", "username", player['username']),
+		] %}
+		<div class="pixel_font text-base sm:text-lg lg:text-xl min-w-0 break-words">
+			<span>{{ label }}:</span> <span class="text-amber-400 ml-1" data-stat="{{ stat }}">{{ value }}</span>
+		</div>
+		{% endfor %}
+	</div>
+</div>

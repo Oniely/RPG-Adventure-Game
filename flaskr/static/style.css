@@ -123,3 +123,7 @@ body {
 .delay-9000 {
 	animation-delay: 9000ms;
 }
+
+.boss-portrait {
+	filter: drop-shadow(0 0 18px rgba(220, 38, 38, 0.9)) hue-rotate(-20deg) saturate(1.4);
+}

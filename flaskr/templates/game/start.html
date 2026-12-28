@@ -1,38 +1,34 @@
-<!-- templates/home.html -->
-{% extends "base.html" %} {% block title %}Home{% endblock %} {% block content
-%}
-
+{% extends "base.html" %} {% block title %}Choose Your Class{% endblock %} {% block content %}
 <form action="{{ url_for('start') }}" method="POST" class="relative">
 	<h1
-		class="absolute top-12 left-1/2 tranform -translate-x-1/2 pixel_font text-4xl text-center w-full"
+		class="pixel_font text-center w-full text-2xl sm:text-3xl px-4 pt-8 lg:absolute lg:top-12 lg:left-1/2 lg:-translate-x-1/2 lg:text-4xl lg:px-0 lg:pt-0"
 	>
 		Select Your <span class="text-amber-400">Class</span> and Add Your
 		<span class="text-amber-400">Name</span>
 	</h1>
-	<div class="flex flex-col justify-center items-center h-screen p-20 gap-5">
-		<div class="w-full h-full flex items-center justify-center gap-5">
+	<div class="flex flex-col justify-center items-center p-4 sm:p-6 gap-5 lg:h-screen lg:p-20">
+		<div class="w-full flex flex-col items-stretch gap-5 lg:h-full lg:flex-row lg:items-center lg:justify-center">
 			<div
-				class="w-1/3 h-[calc(100%-100px)] bg-neutral-500/20 p-5 rounded-2xl relative"
+				class="w-full max-w-md mx-auto lg:mx-0 lg:max-w-none lg:w-1/3 lg:h-[calc(100%-100px)] bg-neutral-500/20 p-4 sm:p-5 rounded-2xl relative"
 			>
-				<div class="w-full h-full relative">
+				<div class="w-full h-[45vh] min-h-[260px] lg:h-full lg:min-h-0 relative">
 					<span
 						id="className"
-						class="pixel_font text-4xl font-medium text-amber-400 absolute top-5 left-1/2 transform -translate-x-1/2 z-50"
-						>Wizard</span
+						class="pixel_font text-3xl lg:text-4xl font-medium text-amber-400 absolute top-5 left-1/2 -translate-x-1/2 z-50"
+						>{{ classes[0].class }}</span
 					>
 					<img
 						id="classImage"
-						src="{{ url_for('static', filename='images/swordsman.png') }}"
+						src="{{ url_for('static', filename=classes[0].image) }}"
 						alt="Class Image"
 						class="w-full h-full object-cover rounded-xl animate__animated animate__flipInY"
 					/>
 				</div>
-				<div
-					class="mt-11 w-full flex items-center justify-between gap-5"
-				>
+				<div class="mt-5 lg:mt-11 w-full flex items-center justify-between gap-5">
 					<button
 						id="leftArrow"
 						type="button"
+						aria-label="Previous class"
 						class="rounded-full bg-amber-500 w-12 py-3 text-neutral-900 hover:bg-amber-600"
 					>
 						<i class="fa-solid fa-arrow-left"></i>
@@ -40,6 +36,7 @@
 					<button
 						id="rightArrow"
 						type="button"
+						aria-label="Next class"
 						class="rounded-full bg-amber-500 w-12 py-3 text-neutral-900 hover:bg-amber-600"
 					>
 						<i class="fa-solid fa-arrow-right"></i>
@@ -47,69 +44,30 @@
 				</div>
 			</div>
 			<div
-				class="w-1/3 h-[calc(100%-100px)] bg-neutral-500/20 p-5 rounded-2xl"
+				class="w-full max-w-md mx-auto lg:mx-0 lg:max-w-none lg:w-1/3 lg:h-[calc(100%-100px)] bg-neutral-500/20 p-4 sm:p-5 rounded-2xl"
 			>
 				<div class="w-full h-full">
 					<div class="w-full mb-5">
 						<input
 							type="text"
 							name="player_name"
+							maxlength="24"
 							class="rounded-sm px-2 py-2 text-neutral-900 w-full"
 							placeholder="Enter Your Username Here"
 							required
 						/>
 					</div>
-					<h1 class="pixel_font text-4xl font-medium text-white">
-						Class Stats
-					</h1>
-					<div class="grid grid-cols-1 gap-3 mt-4">
-						<div class="pixel_font text-xl">
-							<span>HP:</span>
-							<span id="HP" class="text-amber-400 ml-1">20</span>
+					<h1 class="pixel_font text-3xl lg:text-4xl font-medium text-white">Class Stats</h1>
+					<div class="grid grid-cols-2 lg:grid-cols-1 gap-3 mt-4">
+						{% for label, id in [("HP", "HP"), ("MAX HP", "MAX_HP"), ("ATK", "ATK"), ("DEF", "DEF"), ("LVL", "LVL"), ("EXP", "EXP"), ("GOLD", "GOLD"), ("WEAPON", "WEAPON")] %}
+						<div class="pixel_font text-base sm:text-lg lg:text-xl min-w-0 break-words">
+							<span>{{ label }}:</span> <span id="{{ id }}" class="text-amber-400 ml-1"></span>
 						</div>
-						<div class="pixel_font text-xl">
-							<span>MAX HP:</span>
-							<span id="MAX_HP" class="text-amber-400 ml-1"
-								>20</span
-							>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>ATK:</span>
-							<span id="ATK" class="text-amber-400 ml-1">20</span>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>DEF:</span>
-							<span id="DEF" class="text-amber-400 ml-1">20</span>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>LVL:</span>
-							<span id="LVL" class="text-amber-400 ml-1">20</span>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>EXP:</span>
-							<span id="EXP" class="text-amber-400 ml-1">20</span>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>GOLD:</span>
-							<span id="GOLD" class="text-amber-400 ml-1"
-								>20</span
-							>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>WEAPON:</span>
-							<span id="WEAPON" class="text-amber-400 ml-1"
-								>Weapon</span
-							>
-						</div>
+						{% endfor %}
 					</div>
 				</div>
-				<div class="mt-11 flex items-center justify-center">
-					<input
-						type="hidden"
-						name="player_class"
-						id="playerClassInput"
-						value="1"
-					/>
+				<div class="mt-6 lg:mt-11 flex items-center justify-center">
+					<input type="hidden" name="player_class" id="playerClassInput" value="{{ classes[0].key }}" />
 					<button
 						type="submit"
 						class="bg-amber-500 w-full py-3 rounded-3xl text-neutral-900 font-medium hover:bg-amber-600"
@@ -124,99 +82,41 @@
 
 <script>
 	const classes = [
+		{% for c in classes %}
 		{
-			name: "Swordsman",
-			image: "{{ url_for('static', filename='images/swordsman.png') }}",
-			stats: {
-				HP: 25,
-				MAX_HP: 25,
-				ATK: 5,
-				DEF: 6,
-				LVL: 1,
-				EXP: 0,
-				gold: 100,
-				weapon: "Basic Sword",
-			},
+			key: {{ c.key|tojson }},
+			name: {{ c.class|tojson }},
+			image: {{ url_for('static', filename=c.image)|tojson }},
+			stats: { HP: {{ c.HP }}, MAX_HP: {{ c.HP }}, ATK: {{ c.ATK }}, DEF: {{ c.DEF }}, LVL: 1, EXP: 0, GOLD: {{ starting_gold }}, WEAPON: {{ c.weapon.name|tojson }} },
 		},
-		{
-			name: "Wizard",
-			image: "{{ url_for('static', filename='images/wizard.png') }}",
-			stats: {
-				HP: 20,
-				MAX_HP: 20,
-				ATK: 6,
-				DEF: 4,
-				LVL: 1,
-				EXP: 0,
-				gold: 100,
-				weapon: "Basic Staff",
-			},
-		},
-		{
-			name: "Ranger",
-			image: "{{ url_for('static', filename='images/ranger.png') }}",
-			stats: {
-				HP: 22,
-				MAX_HP: 22,
-				ATK: 5,
-				DEF: 5,
-				LVL: 1,
-				EXP: 0,
-				gold: 100,
-				weapon: "Basic Bow",
-			},
-		},
+		{% endfor %}
 	];
 
-	// Map the array index to the server's expected values:
-	// Index 0: Swordsman -> "2"
-	// Index 1: Wizard    -> "1"
-	// Index 2: Ranger    -> "3"
-	const serverMapping = ["2", "1", "3"];
-
 	let selectedIndex = 0;
+	const classImage = document.getElementById("classImage");
 
 	function updateClassDisplay() {
-		const className = document.getElementById("className");
-		const classImage = document.getElementById("classImage");
-		const playerClassInput = document.getElementById("playerClassInput");
-
-		const currentClass = classes[selectedIndex];
-		classImage.src = currentClass.image;
-		className.textContent = currentClass.name;
-		playerClassInput.value = serverMapping[selectedIndex];
-
-		// Update stats display using IDs
-		document.getElementById("HP").textContent = currentClass.stats.HP;
-		document.getElementById("MAX_HP").textContent =
-			currentClass.stats.MAX_HP;
-		document.getElementById("ATK").textContent = currentClass.stats.ATK;
-		document.getElementById("DEF").textContent = currentClass.stats.DEF;
-		document.getElementById("LVL").textContent = currentClass.stats.LVL;
-		document.getElementById("EXP").textContent = currentClass.stats.EXP;
-		document.getElementById("GOLD").textContent = currentClass.stats.gold;
-		document.getElementById("WEAPON").textContent =
-			currentClass.stats.weapon;
-
-		// Restart the animation
+		const current = classes[selectedIndex];
+		classImage.src = current.image;
+		document.getElementById("className").textContent = current.name;
+		document.getElementById("playerClassInput").value = current.key;
+		for (const [id, value] of Object.entries(current.stats)) {
+			document.getElementById(id).textContent = value;
+		}
 		classImage.classList.remove("animate__flipInY");
 		void classImage.offsetWidth;
 		classImage.classList.add("animate__flipInY");
 	}
 
-	document.getElementById("leftArrow").addEventListener("click", function () {
+	document.getElementById("leftArrow").addEventListener("click", () => {
 		selectedIndex = (selectedIndex - 1 + classes.length) % classes.length;
 		updateClassDisplay();
 	});
-
-	document
-		.getElementById("rightArrow")
-		.addEventListener("click", function () {
-			selectedIndex = (selectedIndex + 1) % classes.length;
-			updateClassDisplay();
-		});
+	document.getElementById("rightArrow").addEventListener("click", () => {
+		selectedIndex = (selectedIndex + 1) % classes.length;
+		updateClassDisplay();
+	});
 
 	updateClassDisplay();
 </script>
-
 {% endblock %}

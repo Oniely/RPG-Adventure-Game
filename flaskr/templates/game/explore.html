@@ -1,121 +1,51 @@
-{% extends "base.html" %} {% block title %}Explore{% endblock %} {% block
-content %}
-
+{% extends "base.html" %} {% block title %}Explore - {{ location }}{% endblock %} {% block content %}
 <div class="relative fadeIn">
 	<h1
-		class="absolute top-5 left-1/2 tranform -translate-x-1/2 pixel_font font-medium text-4xl"
+		class="pixel_font font-medium text-center text-2xl sm:text-3xl px-4 pt-6 lg:absolute lg:top-5 lg:left-1/2 lg:-translate-x-1/2 lg:text-4xl lg:text-left lg:px-0 lg:pt-0"
 	>
-		You have arrived at the
-		<span class="text-amber-400">{{ location }}!</span>
+		You have arrived at the <span class="text-amber-400">{{ location }}!</span>
 	</h1>
-	<div class="flex justify-center items-center h-screen p-20 gap-5 mt-2">
-		<div class="w-full h-full flex gap-5">
-			<div
-				class="w-1/2 h-full bg-neutral-500/20 rounded-2xl overflow-hidden p-5"
-			>
+	<div class="flex justify-center items-center p-4 sm:p-6 gap-5 lg:h-screen lg:p-20 lg:mt-2">
+		<div class="w-full flex flex-col gap-5 lg:h-full lg:flex-row">
+			<div class="w-full h-56 sm:h-72 lg:w-1/2 lg:h-full bg-neutral-500/20 rounded-2xl overflow-hidden p-3 sm:p-5">
 				<img
 					src="{{ url_for('static', filename=location_image) }}"
-					alt=""
+					alt="{{ location }}"
 					class="w-full h-full object-cover rounded-xl"
 				/>
 			</div>
-			<div class="w-1/2 h-full space-y-5">
-				<div
-					class="w-full h-[calc(50%-20px)] bg-neutral-500/20 p-5 rounded-2xl"
-				>
-					<h1 class="pixel_font text-4xl font-medium text-white">
-						Class Stats -
-						<span class="text-amber-400">{{ player['class']}}</span>
-					</h1>
-					<div class="grid grid-cols-2 gap-3 mt-4">
-						<div class="pixel_font text-xl">
-							<span>HP:</span>
-							<span id="HP" class="text-amber-400 ml-1"
-								>{{ player['HP']}}</span
-							>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>MAX HP:</span>
-							<span class="text-amber-400 ml-1"
-								>{{ player['MAX_HP']}}</span
-							>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>ATK:</span>
-							<span class="text-amber-400 ml-1"
-								>{{ player['ATK']}}</span
-							>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>DEF:</span>
-							<span class="text-amber-400 ml-1"
-								>{{ player['DEF']}}</span
-							>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>LVL:</span>
-							<span class="text-amber-400 ml-1"
-								>{{ player['LVL']}}</span
-							>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>EXP:</span>
-							<span class="text-amber-400 ml-1"
-								>{{ player['EXP']}}</span
-							>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>GOLD:</span>
-							<span class="text-amber-400 ml-1"
-								>{{ player['gold']}}</span
-							>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>WEAPON:</span>
-							<span class="text-amber-400 ml-1"
-								>{{ player['equipped_weapon']['name']}}</span
-							>
-						</div>
-						<div class="pixel_font text-xl">
-							<span>USERNAME:</span>
-							<span class="text-amber-400 ml-1"
-								>{{ player['username'] }}</span
-							>
-						</div>
-					</div>
-				</div>
-				<div class="w-full h-1/2 bg-neutral-500/20 rounded-2xl p-5">
-					<div class="grid grid-cols-2 gap-5 h-full">
+			<div class="w-full space-y-5 lg:w-1/2 lg:h-full">
+				{% include "stats_panel.html" %}
+				<div class="w-full lg:h-1/2 bg-neutral-500/20 rounded-2xl p-4 sm:p-5">
+					<div class="grid grid-cols-2 gap-3 sm:gap-5 lg:h-full">
 						{% if not cleared_area %}
-						<button
-							onclick="window.location.href='{{ url_for('battle') }}?location={{ location }}'"
-							class="py-3 px-5 w-full h-full text-4xl font-medium pixel_font bg-amber-600 text-white rounded-xl text-center"
+						<a
+							href="{{ url_for('battle', location=location) }}"
+							class="flex items-center justify-center min-h-[64px] py-3 px-5 w-full h-full text-2xl lg:text-4xl font-medium pixel_font bg-amber-600 text-white rounded-xl text-center"
 						>
 							Explore
-						</button>
+						</a>
 						<button
-							onclick="handleSleep()"
-							class="py-3 px-5 w-full h-full text-4xl font-medium pixel_font bg-amber-600 text-white rounded-xl text-center"
+							id="sleepButton"
+							class="min-h-[64px] py-3 px-5 w-full h-full text-2xl lg:text-4xl font-medium pixel_font bg-amber-600 text-white rounded-xl text-center"
 						>
 							Sleep
 						</button>
 						{% else %}
-						<!-- prettier-ignore -->
 						<div
-							class="col-span-2 text-center text-3xl font-medium pixel_font text-white h-full flex items-center justify-center"
+							class="col-span-2 py-4 text-center text-2xl lg:text-3xl font-medium pixel_font text-white h-full flex items-center justify-center"
 						>
-							You already cleared this area. 
-							<br>Area is Closed.
+							You already cleared this area. <br />Area is Closed.
 						</div>
 						{% endif %}
-						<button
-							onclick="window.location.href='{{ url_for('game') }}'"
-							class="py-3 px-5 w-full h-full text-4xl font-medium pixel_font bg-amber-600 text-white rounded-xl text-center"
+						<a
+							href="{{ url_for('game') }}"
+							class="flex items-center justify-center min-h-[64px] py-3 px-5 w-full h-full text-2xl lg:text-4xl font-medium pixel_font bg-amber-600 text-white rounded-xl text-center"
 						>
 							Return
-						</button>
+						</a>
 						<button
-							class="bagButton py-3 px-5 w-full h-full text-4xl font-medium pixel_font bg-amber-600 text-white rounded-xl text-center"
+							class="bagButton min-h-[64px] py-3 px-5 w-full h-full text-2xl lg:text-4xl font-medium pixel_font bg-amber-600 text-white rounded-xl text-center"
 						>
 							Inventory
 						</button>
@@ -127,28 +57,15 @@ content %}
 </div>
 
 <script>
-	function handleSleep() {
-		fetch('{{ url_for("sleep") }}', {
-			method: "POST",
-		})
+	document.getElementById("sleepButton")?.addEventListener("click", () => {
+		fetch("{{ url_for('sleep') }}", { method: "POST" })
 			.then((response) => response.json())
 			.then((data) => {
-				// Show popup with healing info
-				alert(data.message);
-
-				if (data.healed === 0) return;
-
-				// Optional: Update the HP display on the page
-				const hpDisplay = document.getElementById("HP");
-				if (hpDisplay) {
-					hpDisplay.textContent = data.current_hp;
-				}
+				alert(data.message || data.error);
+				if (data.healed) renderStats({ HP: data.current_hp });
 			})
-			.catch((error) => {
-				console.error("Error:", error);
-				alert("Something went wrong while resting");
-			});
-	}
+			.catch(() => alert("Something went wrong while resting"));
+	});
 </script>
 
 {% include "inventory_modal.html" %} {% endblock %}
